@@ -104,8 +104,8 @@ addEventListener("hashchange",show);show();
 <script src="https://cdn.jsdelivr.net/npm/firebase@10.12.2/firebase-app-compat.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/firebase@10.12.2/firebase-auth-compat.js"></script>
 <script>
-// À REMPLACER par la configuration de votre projet Firebase
-const config={apiKey:"VOTRE_CLE",authDomain:"VOTRE_PROJET.firebaseapp.com",projectId:"VOTRE_PROJET",appId:"VOTRE_APP_ID"};
+// Configuration du projet Firebase
+const config={apiKey:"AIzaSyDVwhO3TJ_OW5YTLLCIGo2XuK3hXwxJ6cA",authDomain:"e-formation-fffeb.firebaseapp.com",projectId:"e-formation-fffeb",appId:"1:430418931664:web:9657fba431c19551b393d5"};
 const say=t=>document.getElementById("msg").textContent=t;
 if(!window.firebase)say("Connexion Internet requise pour se connecter.");
 else if(config.apiKey==="VOTRE_CLE")say("Comptes non activés : ajoutez votre configuration Firebase.");
