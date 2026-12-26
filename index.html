@@ -116,13 +116,14 @@ h2{font-size:1.25rem}
 @keyframes float{to{translate:0 .6rem}}
 @keyframes tape{to{transform:translateX(-50%)}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important}}
+#gate #other{background:none;border:0;color:var(--ink);text-decoration:underline}
 </style>
 </head>
 <body>
 <div id="gate"><h1>E-Formation</h1><p id="msg">Créez un compte ou connectez-vous.</p>
 <form id="auth"><label>Adresse e-mail<input id="mail" type="email" required autocomplete="email"></label>
 <label>Mot de passe (6 caractères minimum)<input id="pw" type="password" minlength="6" required autocomplete="current-password"></label>
-<button value="in">Se connecter</button> <button value="new">Créer mon compte</button> <button type="button" id="reset">Mot de passe oublié</button></form></div>
+<button value="in">Se connecter</button> <button value="new">Créer mon compte</button> <button type="button" id="reset">Mot de passe oublié</button></form><div id="verif" hidden><button type="button" id="ok" value="in">J’ai confirmé mon e-mail</button><button type="button" id="resend" value="new">Renvoyer l’e-mail</button><button type="button" id="other">Utiliser une autre adresse</button></div></div>
 <main hidden><header class="brand"><span>E-Formation</span><button id="out">Se déconnecter</button></header>
 <nav hidden id="tabs" aria-label="Navigation"></nav>
 <section id="view"></section>
@@ -192,10 +193,18 @@ if(!window.firebase)say("Connexion Internet requise pour se connecter.");
 else if(config.apiKey==="VOTRE_CLE")say("Comptes non activés : ajoutez votre configuration Firebase.");
 else{
 firebase.initializeApp(config);const auth=firebase.auth();auth.languageCode="fr";
-const err=e=>say({"auth/email-already-in-use":"Cette adresse a déjà un compte.","auth/invalid-credential":"E-mail ou mot de passe incorrect.","auth/weak-password":"Mot de passe trop court.","auth/invalid-email":"Adresse e-mail non valide."}[e.code]||"Échec : "+e.code);
-auth.onAuthStateChanged(u=>{document.getElementById("gate").hidden=!!u;document.querySelector("main").hidden=!u;document.getElementById("tabs").hidden=!u});
+const err=e=>say({"auth/email-already-in-use":"Cette adresse a déjà un compte : touchez « Se connecter ».","auth/too-many-requests":"Trop d’essais. Patientez quelques minutes.","auth/network-request-failed":"Vérifiez votre connexion Internet.","auth/invalid-credential":"E-mail ou mot de passe incorrect.","auth/weak-password":"Mot de passe trop court.","auth/invalid-email":"Adresse e-mail non valide."}[e.code]||"Échec : "+e.code);
+const el=i=>document.getElementById(i);
+const base=location.protocol.startsWith("http")?"Créez un compte ou connectez-vous.":"Ouvrez l’application avec son lien en ligne, pas le fichier téléchargé.";
+const send=u=>u.sendEmailVerification().then(()=>say("E-mail de confirmation envoyé à "+u.email+". Regardez aussi les spams.")).catch(err);
+auth.onAuthStateChanged(u=>{const ok=!!u&&u.emailVerified,wait=!!u&&!ok;
+el("gate").hidden=ok;document.querySelector("main").hidden=!ok;el("tabs").hidden=!ok;el("auth").hidden=wait;el("verif").hidden=!wait;
+if(wait)say("Confirmez votre adresse : ouvrez le lien envoyé à "+u.email+" (regardez aussi les spams). Rien reçu ? Touchez « Renvoyer l’e-mail ».");else if(!u)say(base)});
+el("ok").onclick=()=>auth.currentUser.reload().then(()=>auth.currentUser.emailVerified?auth.currentUser.getIdToken(true).then(()=>location.reload()):say("Adresse pas encore confirmée. Ouvrez le lien reçu puis réessayez.")).catch(err);
+el("resend").onclick=()=>send(auth.currentUser);
+el("other").onclick=()=>auth.signOut();
 document.getElementById("auth").onsubmit=e=>{e.preventDefault();const m=document.getElementById("mail").value,p=document.getElementById("pw").value;
-(e.submitter&&e.submitter.value==="new"?auth.createUserWithEmailAndPassword(m,p):auth.signInWithEmailAndPassword(m,p)).catch(err)};
+(e.submitter&&e.submitter.value==="new"?auth.createUserWithEmailAndPassword(m,p).then(c=>send(c.user)):auth.signInWithEmailAndPassword(m,p)).catch(err)};
 document.getElementById("reset").onclick=()=>{const m=document.getElementById("mail").value;if(!m)return say("Saisissez d’abord votre e-mail.");auth.sendPasswordResetEmail(m).then(()=>say("Si un compte existe, un e-mail vient d’être envoyé.")).catch(err)};
 document.getElementById("out").onclick=()=>auth.signOut();
 }
