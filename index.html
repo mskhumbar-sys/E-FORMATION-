@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>E-Formation : trading, entrepreneuriat, investissement</title>
+<meta name="claude:search" content="Guide de formation en français avec trois parcours par étapes : trading, entrepreneuriat et investissement. On coche les étapes terminées, on suit sa progression et on calcule la taille d’une position.">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="E-Formation">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,800&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--bg:#f3f6f8;--card:#fff;--ink:#10263a;--soft:#4d6275;--line:#cdd8e0;--c:#1557c0;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#0e1a26;--card:#162636;--ink:#e8eff5;--soft:#a5b8c8;--line:#2c4154}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#0e1a26;--card:#162636;--ink:#e8eff5;--soft:#a5b8c8;--line:#2c4154}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 "Source Serif 4",Georgia,serif}
+main{max-width:42rem;margin:auto;padding:1.5rem 1rem 6rem}
+#tabs{position:fixed;bottom:0;left:0;right:0;margin:0;grid-template-columns:repeat(4,1fr);background:var(--card);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom,0px)}
+.cat{display:block;width:100%;text-align:left;background:var(--card);color:var(--ink);border:0;border-left:10px solid;padding:1.1rem;margin-top:12px;cursor:pointer;font-size:1rem}
+.cat strong{display:block;font-size:1.4rem}.cat span{display:block;font-family:"Source Serif 4",Georgia,serif}
+h1,h2,h3,button,summary{font-family:"Bricolage Grotesque",system-ui,sans-serif}
+h1{font-size:clamp(2.1rem,9vw,3.4rem);line-height:1.02;font-weight:800;margin:.5rem 0 1rem}
+h2{margin:1.5rem 0 .25rem;font-size:1.5rem}
+p{margin:.4rem 0}.soft{color:var(--soft)}
+nav{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;margin:1.5rem 0 0}
+nav button{border:0;border-bottom:6px solid var(--line);background:none;color:var(--ink);padding:.6rem 0;font-size:.95rem;cursor:pointer;min-width:0}
+nav button[aria-selected=true]{border-color:var(--c);font-weight:800}
+progress{width:100%;height:8px;accent-color:var(--c)}
+ol{list-style:none;padding:0;margin:1rem 0}
+li{border-left:3px solid var(--c);background:var(--card);margin-bottom:8px}
+summary{padding:.8rem 1rem;cursor:pointer;font-weight:500;font-size:1.05rem}
+.in{padding:0 1rem 1rem}
+.in ul{padding-left:1.1rem;margin:.4rem 0}
+label{display:flex;gap:.6rem;align-items:center;margin-top:.6rem;font-weight:600}
+input[type=checkbox]{width:1.3rem;height:1.3rem;accent-color:var(--c)}
+.calc{background:var(--card);border:1px solid var(--line);padding:1rem;margin-top:1.5rem}
+.calc label{display:block}
+.calc input{width:100%;padding:.55rem;font:inherit;background:var(--bg);color:var(--ink);border:1px solid var(--line)}
+output{display:block;margin-top:.8rem;font-weight:600}
+:focus-visible{outline:3px solid var(--c);outline-offset:2px}
+[hidden]{display:none!important}
+#gate{max-width:26rem;margin:auto;padding:2rem 1rem}#gate label{display:block}
+#gate input{display:block;width:100%;padding:.7rem;font:inherit}
+#gate button,#out{margin-top:.8rem;padding:.6rem .9rem;cursor:pointer}
+</style>
+</head>
+<body>
+<div id="gate"><h1>E-Formation</h1><p id="msg">Créez un compte ou connectez-vous.</p>
+<form id="auth"><label>Adresse e-mail<input id="mail" type="email" required autocomplete="email"></label>
+<label>Mot de passe (6 caractères minimum)<input id="pw" type="password" minlength="6" required autocomplete="current-password"></label>
+<button value="in">Se connecter</button> <button value="new">Créer mon compte</button> <button type="button" id="reset">Mot de passe oublié</button></form></div>
+<main hidden><button id="out">Se déconnecter</button>
+<nav hidden id="tabs" aria-label="Navigation"></nav>
+<section id="view"></section>
+<p class="soft">Contenu éducatif, qui ne constitue pas un conseil financier ou juridique. Le trading et l’investissement comportent un risque de perte en capital.</p>
+</main>
+<script>
+// [titre, à comprendre, exercice]
+const P={
+trading:{n:"Trading",c:"#1557c0",d:"Acheter et vendre sur des durées courtes. La priorité est de protéger son capital.",s:[
+["Comprendre les marchés",["Actions, devises, indices, matières premières, cryptomonnaies","Courtier, ordre, spread et frais"],"Expliquez avec vos mots comment un prix se forme."],
+["Lire un graphique",["Bougie : ouverture, plus haut, plus bas, clôture","Unités de temps : heure, jour, semaine"],"Décrivez dix bougies sur un graphique journalier."],
+["Repérer tendances et niveaux",["Une tendance haussière fait des sommets et des creux de plus en plus hauts","Support : zone où le prix a déjà rebondi. Résistance : zone où il a déjà bloqué"],"Tracez les supports et résistances de trois actifs."],
+["Gérer le risque",["Risquer une petite part du capital par position, souvent 1 % ou moins","Fixer le stop-loss avant d’entrer","L’effet de levier amplifie les pertes"],"Calculez une taille de position avec l’outil ci-dessous."],
+["Écrire son plan",["Conditions d’entrée, de sortie et perte maximale par jour","Journal : raison, résultat, émotion"],"Rédigez votre plan sur une page."],
+["S’entraîner en démo",["Au moins deux à trois mois sans argent réel","Juger la régularité, pas un seul gain"],"Notez 50 opérations fictives et analysez-les."]]},
+entreprise:{n:"Entreprendre",c:"#b4471f",d:"Créer une activité qui résout un vrai problème pour des clients prêts à payer.",s:[
+["Trouver un problème",["Partir d’un besoin observé plutôt que d’une idée de produit","Définir précisément qui le rencontre"],"Listez cinq problèmes autour de vous."],
+["Valider auprès des clients",["Poser des questions sur ce qu’ils font déjà","Une précommande vaut mieux qu’un compliment"],"Interrogez dix clients potentiels."],
+["Construire le modèle",["Offre, prix, canaux de vente, coûts","Marge = prix de vente moins coût de revient"],"Résumez votre modèle sur une page."],
+["Prévoir les finances",["Trésorerie : l’argent réellement disponible","Seuil de rentabilité = charges fixes ÷ taux de marge sur coûts variables"],"Faites un budget sur douze mois."],
+["Lancer une version simple",["Proposer le minimum utile, puis améliorer","Choisir un statut juridique et vérifier les obligations de votre pays"],"Réalisez une première vente."],
+["Développer",["Mesurer coût d’acquisition et fidélité","Déléguer les tâches répétitives"],"Suivez trois chiffres chaque semaine."]]},
+investir:{n:"Investir",c:"#0f7a62",d:"Faire travailler son argent sur plusieurs années, avec méthode et patience.",s:[
+["Assainir ses finances",["Suivre ses dépenses","Rembourser en priorité les dettes coûteuses","Garder une épargne de précaution, souvent 3 à 6 mois de dépenses"],"Établissez votre budget du mois."],
+["Fixer objectif et horizon",["L’argent nécessaire à court terme ne se place pas sur des actifs volatils","Connaître la perte que l’on peut supporter"],"Écrivez un objectif, un montant et une date."],
+["Connaître les placements",["Actions : part d’une entreprise. Obligations : prêt à un État ou une société","Fonds indiciels (ETF), immobilier, épargne"],"Comparez risque, liquidité et frais de trois placements."],
+["Diversifier",["Répartir entre actifs, secteurs et pays","La répartition dépend de l’horizon et du risque accepté"],"Dessinez votre répartition cible."],
+["Investir régulièrement",["Versements fixes à date fixe","Les intérêts composés récompensent la durée","Surveiller les frais et la fiscalité"],"Simulez un versement mensuel sur dix ans."],
+["Suivre et rééquilibrer",["Faire le point une à deux fois par an","Se méfier des rendements « garantis » : signe fréquent d’arnaque"],"Programmez votre revue annuelle."]]}};
+let done={};try{done=JSON.parse(localStorage.getItem("ef"))||{}}catch(e){}
+const $=i=>document.getElementById(i);
+function progress(k){const n=P[k].s.filter((_,i)=>done[k+i]).length;$("pr").value=n;$("pt").textContent=n+" étape(s) sur "+P[k].s.length+" terminée(s)"}
+function show(){
+const k=P[location.hash.slice(1)]?location.hash.slice(1):"accueil",p=P[k];
+document.documentElement.style.setProperty("--c",p?p.c:"#1557c0");
+$("tabs").innerHTML=["accueil",...Object.keys(P)].map(x=>`<button aria-selected="${x==k}" data-k="${x}">${P[x]?P[x].n:"Accueil"}</button>`).join("");
+scrollTo(0,0);
+if(!p){$("view").innerHTML=`<h1>Que voulez-vous apprendre ?</h1><p>Choisissez votre catégorie. Chaque parcours va des bases à la pratique.</p>`+Object.entries(P).map(([x,q])=>`<button class="cat" style="border-color:${q.c}" data-k="${x}"><strong>${q.n}</strong><span>${q.d}</span><span class="soft">${q.s.filter((_,i)=>done[x+i]).length} étape(s) sur ${q.s.length} terminée(s)</span></button>`).join("");return}
+$("view").innerHTML=`<h2>${p.n}</h2><p>${p.d}</p><progress id="pr" max="${p.s.length}" aria-label="Progression"></progress><p id="pt" class="soft"></p><ol>${p.s.map((s,i)=>`<li><details${i?"":" open"}><summary>${i+1}. ${s[0]}</summary><div class="in"><ul>${s[1].map(t=>`<li style="border:0;background:none;list-style:disc;margin:0">${t}</li>`).join("")}</ul><p><strong>Exercice :</strong> ${s[2]}</p><label><input type="checkbox" data-i="${k+i}"${done[k+i]?" checked":""}>Étape terminée</label></div></details></li>`).join("")}</ol>`+
+(k=="trading"?`<div class="calc"><h2 style="margin-top:0">Taille de position</h2><p class="soft">Pour un achat d’actions, hors frais et sans levier.</p>
+<label>Capital<input id="a" type="number" min="0" value="1000"></label><label>Risque par position (%)<input id="r" type="number" min="0" value="1" step="0.1"></label><label>Prix d’entrée<input id="e" type="number" min="0" value="50"></label><label>Stop-loss<input id="s" type="number" min="0" value="48"></label><output id="o"></output></div>`:"");
+progress(k);calc()}
+function calc(){if(!$("o"))return;const [a,r,e,s]=["a","r","e","s"].map(i=>+$(i).value);
+if(!(a>0&&r>0&&e>s&&s>0)){$("o").textContent="Saisissez des montants positifs, avec un stop-loss inférieur au prix d’entrée.";return}
+const risk=a*r/100,q=Math.floor(Math.min(risk/(e-s),a/e)),f=x=>x.toLocaleString("fr-FR",{maximumFractionDigits:2});
+$("o").textContent=`Quantité : ${q} action(s). Montant engagé : ${f(q*e)}. Perte si le stop est exécuté à ce prix : ${f(q*(e-s))} (maximum visé : ${f(risk)}).`}
+document.addEventListener("click",e=>{const b=e.target.closest("[data-k]");if(b)location.hash=b.dataset.k});
+$("view").addEventListener("input",calc);
+$("view").addEventListener("change",e=>{const i=e.target.dataset.i;if(!i)return;done[i]=e.target.checked;try{localStorage.setItem("ef",JSON.stringify(done))}catch(x){}progress(i.slice(0,-1))});
+addEventListener("hashchange",show);show();
+</script>
+<script src="https://cdn.jsdelivr.net/npm/firebase@10.12.2/firebase-app-compat.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/firebase@10.12.2/firebase-auth-compat.js"></script>
+<script>
+// À REMPLACER par la configuration de votre projet Firebase
+const config={apiKey:"VOTRE_CLE",authDomain:"VOTRE_PROJET.firebaseapp.com",projectId:"VOTRE_PROJET",appId:"VOTRE_APP_ID"};
+const say=t=>document.getElementById("msg").textContent=t;
+if(!window.firebase)say("Connexion Internet requise pour se connecter.");
+else if(config.apiKey==="VOTRE_CLE")say("Comptes non activés : ajoutez votre configuration Firebase.");
+else{
+firebase.initializeApp(config);const auth=firebase.auth();auth.languageCode="fr";
+const err=e=>say({"auth/email-already-in-use":"Cette adresse a déjà un compte.","auth/invalid-credential":"E-mail ou mot de passe incorrect.","auth/weak-password":"Mot de passe trop court.","auth/invalid-email":"Adresse e-mail non valide."}[e.code]||"Échec : "+e.code);
+auth.onAuthStateChanged(u=>{document.getElementById("gate").hidden=!!u;document.querySelector("main").hidden=!u;document.getElementById("tabs").hidden=!u});
+document.getElementById("auth").onsubmit=e=>{e.preventDefault();const m=document.getElementById("mail").value,p=document.getElementById("pw").value;
+(e.submitter&&e.submitter.value==="new"?auth.createUserWithEmailAndPassword(m,p):auth.signInWithEmailAndPassword(m,p)).catch(err)};
+document.getElementById("reset").onclick=()=>{const m=document.getElementById("mail").value;if(!m)return say("Saisissez d’abord votre e-mail.");auth.sendPasswordResetEmail(m).then(()=>say("Si un compte existe, un e-mail vient d’être envoyé.")).catch(err)};
+document.getElementById("out").onclick=()=>auth.signOut();
+}
+</script>
+</body>
+</html>
